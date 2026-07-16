@@ -65,6 +65,7 @@ export async function savePng(out, baseDir, base64) {
   const requested = path.isAbsolute(out) ? out : path.resolve(baseDir, out);
   await fs.mkdir(path.dirname(requested), { recursive: true });
   const savedPath = await pickNonOverwritePath(requested);
+  // ponytail: selection and write are not atomic; use exclusive open/retry if concurrent writers become realistic.
   await fs.writeFile(savedPath, Buffer.from(base64, "base64"));
   return { savedPath, versioned: savedPath !== requested };
 }
