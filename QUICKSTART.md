@@ -2,7 +2,15 @@
 
 Make Claude Code generate images with your ChatGPT subscription. Powered by GPT Image 2. No API key.
 
-## 1. Install + sign in (one flow, run once)
+## 1. Authenticate Codex
+
+GPTImage reads Codex credentials but never refreshes or writes them. Log in with the same absolute `CODEX_HOME` that the MCP server will use:
+
+```bash
+CODEX_HOME="$HOME/.codex" codex login
+```
+
+## 2. Install
 
 ```bash
 git clone https://github.com/Connected-Mate/gptimage.git
@@ -11,40 +19,26 @@ npm install
 ./install.sh
 ```
 
-`./install.sh`:
-1. registers the image tool with Claude Code **globally**,
-2. opens your browser to **"Sign in with ChatGPT"** — log in with your account.
+`./install.sh` registers the image tool with Claude Code globally. Configure its MCP environment with the same `CODEX_HOME` when using a non-default Codex home.
 
-When you see the **"✅ Signed in to GPTImage — Setup complete"** screen, you're done.
+## 3. Use it — in any project
 
-## 2. Use it — in ANY project
-
-Because the tool is registered globally, **every** Claude Code project can use it.
-You set it up once.
-
-**Restart Claude Code** (so it loads the new tool), open it in any project, and ask:
+Restart Claude Code, open any project, and ask:
 
 ```
 Generate a watercolor red fox in snow and save it to fox.png using the gptimage tool.
 ```
 
-That's it.
-
-## Handy commands
+## Handy command
 
 ```bash
-npm run status              # is it signed in? which plan?
-npm run login               # sign in again
-npm run logout              # remove credentials
-npm run gen -- -p "a neon city at night" -o city.png --size 1536x1024   # generate from the terminal
+npm run gen -- -p "a neon city at night" -o city.png --size 1536x1024
 ```
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
-| `Not authenticated` | Run `npm run login` |
-| Claude Code doesn't see the tool | Restart Claude Code; check `claude mcp list` shows `gptimage ✔ Connected` |
-| Browser didn't open at login | The URL is copied to your clipboard — paste it into a browser |
+| `Not authenticated` or `unauthorized (401)` | Run `codex login` with the MCP server's `CODEX_HOME`, then retry |
+| Claude Code doesn't see the tool | Restart Claude Code; check `claude mcp list` shows `gptimage` connected |
 | `429 rate limited` | Your ChatGPT plan hit its limit — wait and retry |
-| Port 1455 in use during login | A previous login is still running — `pkill -f login.js`, then retry |

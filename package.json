@@ -5,15 +5,11 @@
   "type": "module",
   "private": true,
   "bin": {
-    "gptimage-login": "src/login.js",
     "gptimage-server": "src/server.js",
     "gptimage-gen": "src/gen.js"
   },
   "scripts": {
     "setup": "bash install.sh",
-    "login": "node src/login.js",
-    "logout": "node src/login.js --logout",
-    "status": "node src/login.js --status",
     "test": "node --test",
     "server": "node src/server.js",
     "gen": "node src/gen.js"

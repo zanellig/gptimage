@@ -108,7 +108,7 @@ export async function generateImage(creds, opts) {
   if (!res.ok || !res.body) {
     const detail = await res.text().catch(() => "");
     if (res.status === 401) {
-      throw new Error(`unauthorized (401) — token rejected. Re-run \`npm run login\`. ${detail.slice(0, 200)}`);
+      throw new Error(`unauthorized (401) — Codex rejected its current token. Run Codex login with the configured CODEX_HOME, then retry. ${detail.slice(0, 200)}`);
     }
     if (res.status === 429) {
       throw new Error(`rate limited (429) by your ChatGPT plan. Wait and retry. ${detail.slice(0, 200)}`);

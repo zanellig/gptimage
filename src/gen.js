@@ -5,7 +5,7 @@
 //   node src/gen.js --prompt "a red fox in snow" --out fox.png
 //   node src/gen.js -p "edit this" -o out.png --ref a.png --ref b.png --quality high --size 1024x1024
 
-import { getValidCredentials } from "./auth.js";
+import { getCodexCredentials } from "./auth.js";
 import { generateImage } from "./codex.js";
 import { readReferenceImages, savePng } from "./images.js";
 
@@ -29,7 +29,7 @@ async function main() {
     console.error('Usage: node src/gen.js --prompt "..." --out path.png [--ref img.png] [--quality high] [--size 1024x1024]');
     process.exit(2);
   }
-  const creds = await getValidCredentials();
+  const creds = await getCodexCredentials();
   const referenceDataUrls = await readReferenceImages(args.refs, args.baseDir);
   process.stderr.write("Generating image...\n");
   const base64 = await generateImage(creds, {

@@ -24,15 +24,6 @@ if [ -d "$SKILL_SRC" ]; then
 fi
 
 echo
-echo "==> Tool registered (MCP 'gptimage' + /gptimage skill)."
-echo
-
-# Continue straight into the ChatGPT sign-in so setup is one smooth flow.
-# Skip with: ./install.sh --no-login
-if [ "${1:-}" = "--no-login" ]; then
-  echo "Skipping login. When ready:  npm run login"
-  exit 0
-fi
-
-echo "==> Last step: sign in with your ChatGPT account"
-GPTIMAGE_NO_BANNER=1 node "$DIR/src/login.js"
+printf '%s\n' "==> Tool registered (MCP 'gptimage' + /gptimage skill)."
+printf '%s\n' "    Authentication is read from \${CODEX_HOME:-\$HOME/.codex}/auth.json."
+printf '%s\n' "    Codex owns login and token refresh; GPTImage never writes credentials."

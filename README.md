@@ -6,7 +6,7 @@
 
 **Image generation for Claude Code — powered by GPT Image 2, through your ChatGPT subscription.**
 
-No API key. No per-image bill. You sign in with your ChatGPT account once, and Claude Code can generate & edit images in any project.
+No API key. No per-image bill. GPTImage reads the existing Codex session from `CODEX_HOME`; Codex remains responsible for login and token refresh.
 
 </div>
 
@@ -18,12 +18,13 @@ No API key. No per-image bill. You sign in with your ChatGPT account once, and C
 
 - A **local MCP server** Claude Code talks to (`generate_image`, `image_auth_status`).
 - A **Claude Code skill** (`/gptimage`) that teaches the agent when and how to use it.
-- A **CLI** for login and one-shot generation.
-- **No API key.** No password ever handled by the tool — you log in yourself in the browser.
+- A **CLI** for one-shot generation.
+- **Read-only authentication.** GPTImage never writes or refreshes Codex credentials.
 
 ## Requirements
 
 - Node.js ≥ 20 (tested on v22)
+- Codex CLI authenticated in `CODEX_HOME` (defaults to `~/.codex`)
 - A ChatGPT account with an active plan (Plus / Pro / etc.)
 
 ## Install — one flow
@@ -35,20 +36,14 @@ npm install
 ./install.sh
 ```
 
-`./install.sh` registers the tool **globally** with Claude Code, then opens your
-browser to **sign in with ChatGPT**. When you see the success screen, you're done.
+`./install.sh` registers the tool **globally** with Claude Code. Set `CODEX_HOME`
+in the MCP environment to the same absolute directory used by Codex. If its
+session expires, run `codex login` with that `CODEX_HOME`; GPTImage never changes
+the credential file.
 
 > Because the tool is registered at the user level, it works in **every** Claude Code
 > project on your machine — you only set it up once. (Restart Claude Code if it was
 > already open, so it picks up the new tool.)
-
-Check it any time:
-
-```bash
-npm run status     # show plan, account, token expiry
-npm run logout     # remove stored credentials
-npm run login      # sign in again
-```
 
 ## Use it in Claude Code
 
@@ -74,8 +69,8 @@ your prompt
    │
    ▼
 generate_image (MCP tool)
-   │   reads your ChatGPT token from ~/.gptimage/auth.json  (or ~/.codex/auth.json)
-   │   refreshes via auth.openai.com/oauth/token if expired
+   │   reads the current token from $CODEX_HOME/auth.json
+   │   never refreshes or writes Codex credentials
    ▼
 POST https://chatgpt.com/backend-api/codex/responses
    model: gpt-5.5, tools:[{ type: image_generation }]  ← GPT Image 2
@@ -88,8 +83,7 @@ saved to disk (auto-versioned, never overwrites)
 
 | File | Role |
 |------|------|
-| `src/auth.js` | OAuth token storage, refresh, account-id extraction, Codex fallback |
-| `src/login.js` | Interactive PKCE login + `--status` / `--logout` |
+| `src/auth.js` | Read-only Codex credential loading and account-id extraction |
 | `src/codex.js` | The `responses` request + SSE image parsing |
 | `src/images.js` | Reference-image encoding + safe PNG saving |
 | `src/server.js` | MCP server (stdio) |
@@ -99,10 +93,10 @@ saved to disk (auto-versioned, never overwrites)
 
 | Var | Purpose |
 |-----|---------|
+| `CODEX_HOME` | Absolute path to the Codex home whose `auth.json` GPTImage reads (default `~/.codex`) |
 | `GPTIMAGE_MODEL` | Override the subscription model slug (default `gpt-5.5`) if OpenAI rotates it |
 | `GPTIMAGE_ORIGINATOR` | Client identifier sent to the backend (default `codex_cli_rs`) |
 | `GPTIMAGE_PROJECT_DIR` | Base dir for relative paths (MCP server) |
-| `GPTIMAGE_ACCESS_TOKEN` | Provide a token directly (CI / escape hatch) |
 
 ## Roadmap
 

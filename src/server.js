@@ -7,7 +7,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-import { getValidCredentials, loadAuth, planFromToken } from "./auth.js";
+import { CODEX_STORE, getCodexCredentials, loadAuth, planFromToken } from "./auth.js";
 import { generateImage } from "./codex.js";
 import { readReferenceImages, savePng } from "./images.js";
 
@@ -35,7 +35,7 @@ server.tool(
   },
   async ({ prompt, out, quality, size, reference_images }) => {
     try {
-      const creds = await getValidCredentials();
+      const creds = await getCodexCredentials();
       const referenceDataUrls = await readReferenceImages(reference_images, PROJECT_DIR);
       const base64 = await generateImage(creds, { prompt, quality: quality || "high", size, referenceDataUrls });
       const { savedPath, versioned } = await savePng(out, PROJECT_DIR, base64);
@@ -64,7 +64,7 @@ server.tool(
         content: [
           {
             type: "text",
-            text: "Not authenticated. The user must run `npm run login` in the gptimage directory (sign in with their ChatGPT account), or have the Codex CLI logged in (`codex login`).",
+            text: `Not authenticated. Codex credentials were not found at ${CODEX_STORE}. The user must run Codex login with the same CODEX_HOME, then retry.`,
           },
         ],
       };
@@ -74,7 +74,7 @@ server.tool(
       content: [
         {
           type: "text",
-          text: `Authenticated. source=${record.store}, plan=${plan}, accountId=${record.accountId ?? "unknown"}.`,
+          text: `Authenticated through the read-only Codex credential store. plan=${plan}.`,
         },
       ],
     };

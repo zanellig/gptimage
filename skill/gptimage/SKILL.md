@@ -29,13 +29,7 @@ involved — generation is billed to the user's ChatGPT plan.
 
 ## If not authenticated
 
-If `image_auth_status` reports "not authenticated" or a call returns a 401, tell the user to run, in the `gptimage` project directory:
-
-```
-npm run login
-```
-
-This opens a browser to sign in with their ChatGPT account. **Never ask for or handle their credentials yourself.** They can also just be logged into the Codex CLI (`codex login`) — the server falls back to those credentials automatically.
+If `image_auth_status` reports "not authenticated" or a call returns a 401, tell the user to run `codex login` with the same `CODEX_HOME` configured for the MCP server, then retry. GPTImage only reads Codex credentials; it never logs in, refreshes, or writes the credential store. **Never ask for or handle their credentials yourself.**
 
 ## Notes / limits
 
